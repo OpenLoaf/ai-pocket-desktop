@@ -1,26 +1,18 @@
-# App icons
+# App Icons
 
-This directory must contain the application icons referenced by
-`../tauri.conf.json` (`bundle.icon`). The icon binaries are **not** committed
-here yet — placeholder only.
+These icons are **generated** from `icon-source.svg` — do not hand-edit the
+PNG / ICO / ICNS files.
 
-Required files:
-
-| File             | Format | Used by                |
-| ---------------- | ------ | ---------------------- |
-| `32x32.png`      | PNG    | Linux / tray           |
-| `128x128.png`    | PNG    | Linux / generic        |
-| `128x128@2x.png` | PNG    | macOS retina           |
-| `icon.icns`      | ICNS   | macOS bundle           |
-| `icon.ico`       | ICO    | Windows bundle         |
-
-## How to generate
-
-Provide a single square source image (1024×1024 PNG recommended) and run:
+The current icon is a **placeholder**: a cast / screencast glyph on an
+indigo→cyan gradient. Replace `icon-source.svg` (or supply any 1024×1024 PNG)
+with the real artwork, then regenerate:
 
 ```bash
-pnpm tauri icon path/to/source-icon.png
+# from external/desktop/
+rsvg-convert -w 1024 -h 1024 src-tauri/icons/icon-source.svg -o src-tauri/icons/icon-source.png
+cargo tauri icon src-tauri/icons/icon-source.png
 ```
 
-This populates all the files above automatically. Until these icons exist,
-`pnpm tauri build` will fail at the bundling step.
+This produces the desktop set referenced by `tauri.conf.json`
+(`32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.icns`, `icon.ico`),
+plus the Windows `Square*Logo.png` / `StoreLogo.png` and iOS / Android sets.
