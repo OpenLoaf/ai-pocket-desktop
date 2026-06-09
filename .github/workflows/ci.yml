@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  frontend:
+    name: Frontend (typecheck + build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck & build frontend
+        run: pnpm build
+
+  rust:
+    name: Rust (fmt + clippy)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src-tauri
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.85.0"
+          components: rustfmt, clippy
+
+      # Tauri 在 Linux 上需要系统依赖（GTK/WebKitGTK 等）
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: cargo fmt
+        run: cargo fmt --all -- --check
+
+      # clippy 需要解析共享 crate 依赖：
+      # - 开发期（umbrella）path 依赖可用
+      # - 发布期切换为 git-tag 依赖后亦可用
+      # 在独立公开仓单独 clone 且仍是 path 依赖时会缺失，故允许失败不阻塞。
+      - name: cargo clippy
+        run: cargo clippy --all-targets -- -D warnings
+        continue-on-error: true
+
+  # TODO: 添加 `pnpm tauri build` 出包步骤（需要图标 + 跨平台 matrix + 签名）。
+  # 当前 CI 仅做 fmt/clippy + 前端 build，bundle 步骤待补。

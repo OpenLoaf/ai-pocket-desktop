@@ -1,0 +1,33 @@
+[package]
+name = "ai-pocket-desktop"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "AI Pocket Desktop — screen capture & casting sender"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/OpenLoaf/ai-pocket-desktop"
+publish = false
+
+[lib]
+# Tauri 2 把核心逻辑放进 lib，main.rs 仅作为薄入口；
+# 桌面平台用 cdylib + rlib（移动端集成需要 staticlib，这里留扩展位）。
+name = "ai_pocket_desktop_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }
+
+# 发布期改用锁定版：ai-pocket-core = { git = "https://github.com/OpenLoaf/ai-pocket-core", tag = "v0.1.0" }
+ai-pocket-core = { path = "../../core/crates/core" }
+# 发布期改用锁定版：ai-pocket-transport = { git = "https://github.com/OpenLoaf/ai-pocket-core", tag = "v0.1.0" }
+ai-pocket-transport = { path = "../../core/crates/transport" }
+
+[features]
+# 默认启用 Tauri 自定义协议（生产构建用 dist 内的静态资源）
+custom-protocol = ["tauri/custom-protocol"]
